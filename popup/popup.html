@@ -2,104 +2,59 @@
 <html lang="es">
     <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Enfocador 3000</title>
-
         <link rel="stylesheet" href="popup.css">
     </head>
-
     <body>
-
-        <!-- INTERRUPTOR MAESTRO -->
-        <div class="container master">
+        <header class="container master">
             <div class="option">
                 <div>
-                    <h1 style="margin:0;">Enfocador 3000</h1>
+                    <h1>Enfocador 3000</h1>
                     <p id="masterEstado">Activado</p>
                 </div>
-
-                <label class="switch">
+                <label class="switch" aria-label="Activar extensión">
                     <input type="checkbox" id="masterToggle">
                     <span class="slider"></span>
                 </label>
             </div>
-        </div>
+        </header>
 
-        <!-- MODO ESTUDIO (POMODORO) -->
-        <div class="container">
-            <h1>⏱️ Modo Estudio</h1>
-
-            <p id="pomodoroEstado" class="estado-grande">Inactivo</p>
-
-            <div class="pomodoro-inputs">
-                <div class="input-group">
-                    <label for="studyMinutes">Estudio (min)</label>
-                    <input type="number" id="studyMinutes" min="1" value="25">
+        <main>
+            <section class="container">
+                <h2 class="section-title">Modo estudio</h2>
+                <p id="pomodoroEstado" class="estado-grande">Inactivo</p>
+                <div class="pomodoro-inputs">
+                    <div class="input-group">
+                        <label for="studyMinutes">Estudio (min)</label>
+                        <input type="number" id="studyMinutes" min="1" value="25">
+                    </div>
+                    <div class="input-group">
+                        <label for="breakMinutes">Descanso (min)</label>
+                        <input type="number" id="breakMinutes" min="1" value="5">
+                    </div>
                 </div>
-                <div class="input-group">
-                    <label for="breakMinutes">Descanso (min)</label>
-                    <input type="number" id="breakMinutes" min="1" value="5">
+                <div class="pomodoro-botones">
+                    <button id="btnIniciar" class="btn btn-primario">Iniciar</button>
+                    <button id="btnDetener" class="btn btn-secundario">Detener</button>
                 </div>
-            </div>
+                <p class="nota">Cada sitio puede bloquearse por completo durante el estudio, además de sus filtros.</p>
+            </section>
 
-            <div class="pomodoro-botones">
-                <button id="btnIniciar" class="btn btn-primario">Iniciar</button>
-                <button id="btnDetener" class="btn btn-secundario">Detener</button>
-            </div>
+            <section class="container">
+                <h2 class="section-title">Sitios y contenido</h2>
+                <p class="section-description">Agrega una página y elige qué ocultar y cuándo.</p>
+                <form id="addSiteForm" class="add-site-form">
+                    <label class="sr-only" for="siteUrl">Dirección del sitio</label>
+                    <input id="siteUrl" type="url" placeholder="https://ejemplo.com" required>
+                    <button class="btn btn-primario" type="submit">Agregar</button>
+                </form>
+                <p id="siteMessage" class="message" role="status" aria-live="polite"></p>
+                <div id="siteList" class="site-list"></div>
+            </section>
+        </main>
 
-            <p class="nota">Mientras esté en fase de estudio, YouTube, Instagram y Facebook quedarán bloqueados por completo.</p>
-        </div>
-
-        <!-- YOUTUBE -->
-        <div class="container">
-            <h1>YouTube</h1>
-
-            <div class="option">
-                <div>
-                    <h2>Ocultar YouTube Shorts</h2>
-                    <p>Oculta los Shorts para reducir distracciones</p>
-                </div>
-
-                <label class="switch">
-                    <input type="checkbox" id="shortsToggle">
-                    <span class="slider"></span>
-                </label>
-            </div>
-        </div>
-
-        <!-- INSTAGRAM -->
-        <div class="container">
-            <h1>Instagram</h1>
-
-            <div class="option">
-                <div>
-                    <h2>Ocultar Reels</h2>
-                    <p>Oculta los reels para reducir distracciones</p>
-                </div>
-
-                <label class="switch">
-                    <input type="checkbox" id="reelsToggle">
-                    <span class="slider"></span>
-                </label>
-            </div>
-        </div>
-
-        <!-- FACEBOOK -->
-        <div class="container">
-            <h1>Facebook</h1>
-
-            <div class="option">
-                <div>
-                    <h2>Ocultar Reels</h2>
-                    <p>Oculta los reels para reducir distracciones</p>
-                </div>
-
-                <label class="switch">
-                    <input type="checkbox" id="reelsFToggle">
-                    <span class="slider"></span>
-                </label>
-            </div>
-        </div>
-
+        <script src="../content/presets.js"></script>
         <script src="popup.js"></script>
     </body>
 </html>

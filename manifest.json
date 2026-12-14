@@ -7,7 +7,11 @@
     "permissions": [
         "storage",
         "alarms",
-        "notifications"
+        "notifications",
+        "scripting"
+    ],
+    "optional_host_permissions": [
+        "*://*/*"
     ],
 
     "icons": {
@@ -33,31 +37,34 @@
     "content_scripts": [
         {
             "matches": [
-                "*://www.youtube.com/*"
+                "*://*.youtube.com/*"
             ],
             "js": [
+                "content/presets.js",
                 "content/common.js",
-                "content/youtube.js"
+                "content/engine.js"
             ],
             "run_at": "document_start"
         },
         {
             "matches": [
-                "*://www.instagram.com/*"
+                "*://*.instagram.com/*"
             ],
             "js": [
+                "content/presets.js",
                 "content/common.js",
-                "content/instagram.js"
+                "content/engine.js"
             ],
             "run_at": "document_start"
         },
         {
             "matches": [
-                "*://www.facebook.com/*"
+                "*://*.facebook.com/*"
             ],
             "js": [
+                "content/presets.js",
                 "content/common.js",
-                "content/facebook.js"
+                "content/engine.js"
             ],
             "run_at": "document_start"
         }

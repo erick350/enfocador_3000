@@ -1,6 +1,13 @@
 // ===== background.js =====
 const ALARM_NAME = "enfocador3000_pomodoroTick";
 
+function siteScriptId(host) {
+    const encodedHost = host.split("").map(function (character) {
+        return character.charCodeAt(0).toString(16);
+    }).join("_");
+    return `enfocador-site-${encodedHost}`;
+}
+
 function iniciarFase(phase) {
     chrome.storage.sync.get(
         { pomodoro: { studyMinutes: 25, breakMinutes: 5 } },
@@ -76,6 +83,73 @@ chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
         detenerPomodoro();
         sendResponse({ ok: true });
     }
+
+    if (msg.action === "registerSite" && typeof msg.host === "string") {
+        const host = msg.host.toLowerCase();
+        if (!/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/.test(host)) {
+            sendResponse({ ok: false, error: "El dominio no es válido." });
+            return false;
+        }
+
+        const id = siteScriptId(host);
+        chrome.scripting.getRegisteredContentScripts({ ids: [id] }, function (registered) {
+            const register = function () {
+                chrome.scripting.registerContentScripts(
+                    [{
+                        id,
+                        matches: [`*://${host}/*`],
+                        js: ["content/presets.js", "content/common.js", "content/engine.js"],
+                        runAt: "document_start",
+                        persistAcrossSessions: true
+                    }],
+                    function () {
+                        if (chrome.runtime.lastError) {
+                            sendResponse({ ok: false, error: chrome.runtime.lastError.message });
+                            return;
+                        }
+                        sendResponse({ ok: true });
+                    }
+                );
+            };
+
+            if (registered.length) {
+                chrome.scripting.unregisterContentScripts({ ids: [id] }, function () {
+                    if (chrome.runtime.lastError) {
+                        sendResponse({ ok: false, error: chrome.runtime.lastError.message });
+                        return;
+                    }
+                    register();
+                });
+            } else {
+                register();
+            }
+        });
+        return true;
+    }
+
+    if (msg.action === "unregisterSite" && typeof msg.host === "string") {
+        const host = msg.host.toLowerCase();
+        if (!/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/.test(host)) {
+            sendResponse({ ok: false, error: "El dominio no es válido." });
+            return false;
+        }
+        const id = siteScriptId(host);
+        chrome.scripting.getRegisteredContentScripts({ ids: [id] }, function (registered) {
+            if (!registered.length) {
+                sendResponse({ ok: true });
+                return;
+            }
+            chrome.scripting.unregisterContentScripts({ ids: [id] }, function () {
+                if (chrome.runtime.lastError) {
+                    sendResponse({ ok: false, error: chrome.runtime.lastError.message });
+                    return;
+                }
+                sendResponse({ ok: true });
+            });
+        });
+        return true;
+    }
+
     return true; // permite respuesta asíncrona
 });
 
