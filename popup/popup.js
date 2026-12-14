@@ -1,5 +1,7 @@
 const masterToggle = document.getElementById("masterToggle");
 const masterEstado = document.getElementById("masterEstado");
+const adBlockerToggle = document.getElementById("adBlockerToggle");
+const adBlockerWhen = document.getElementById("adBlockerWhen");
 const studyMinutesInput = document.getElementById("studyMinutes");
 const breakMinutesInput = document.getElementById("breakMinutes");
 const pomodoroEstado = document.getElementById("pomodoroEstado");
@@ -51,6 +53,7 @@ function loadConfiguration() {
         hideShorts: true,
         hideReels: true,
         hideFReels: true,
+        adBlocker: { enabled: true, when: "always" },
         pomodoro: {
             active: false,
             phase: "study",
@@ -61,6 +64,10 @@ function loadConfiguration() {
     }, function (data) {
         masterToggle.checked = data.extensionEnabled;
         masterEstado.textContent = data.extensionEnabled ? "Activado" : "Desactivado";
+        const adBlocker = data.adBlocker || { enabled: true, when: "always" };
+        adBlockerToggle.checked = adBlocker.enabled !== false;
+        adBlockerWhen.value = adBlocker.when === "study" ? "study" : "always";
+        adBlockerWhen.disabled = !adBlockerToggle.checked;
         studyMinutesInput.value = data.pomodoro.studyMinutes;
         breakMinutesInput.value = data.pomodoro.breakMinutes;
         actualizarUIPomodoro(data.pomodoro);
@@ -213,6 +220,12 @@ chrome.storage.onChanged.addListener(function (changes, area) {
         masterToggle.checked = changes.extensionEnabled.newValue;
         masterEstado.textContent = changes.extensionEnabled.newValue ? "Activado" : "Desactivado";
     }
+    if (changes.adBlocker) {
+        const adBlocker = changes.adBlocker.newValue || {};
+        adBlockerToggle.checked = adBlocker.enabled !== false;
+        adBlockerWhen.value = adBlocker.when === "study" ? "study" : "always";
+        adBlockerWhen.disabled = !adBlockerToggle.checked;
+    }
     if (changes.siteRules && JSON.stringify(siteRules) !== JSON.stringify(changes.siteRules.newValue)) {
         siteRules = changes.siteRules.newValue || {};
         renderSites();
@@ -223,6 +236,19 @@ masterToggle.addEventListener("change", function () {
     chrome.storage.sync.set({ extensionEnabled: masterToggle.checked });
     masterEstado.textContent = masterToggle.checked ? "Activado" : "Desactivado";
 });
+
+function guardarConfiguracionAnuncios() {
+    adBlockerWhen.disabled = !adBlockerToggle.checked;
+    chrome.storage.sync.set({
+        adBlocker: {
+            enabled: adBlockerToggle.checked,
+            when: adBlockerWhen.value
+        }
+    });
+}
+
+adBlockerToggle.addEventListener("change", guardarConfiguracionAnuncios);
+adBlockerWhen.addEventListener("change", guardarConfiguracionAnuncios);
 
 addSiteForm.addEventListener("submit", function (event) {
     event.preventDefault();

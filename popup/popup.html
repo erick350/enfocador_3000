@@ -22,6 +22,28 @@
 
         <main>
             <section class="container">
+                <h2 class="section-title">Bloqueo de anuncios</h2>
+                <div class="option">
+                    <div class="ad-copy">
+                        <h3>Bloquear redes publicitarias</h3>
+                        <p>Impide solicitudes a una lista básica de servidores de anuncios.</p>
+                    </div>
+                    <label class="switch" aria-label="Activar bloqueo de anuncios">
+                        <input type="checkbox" id="adBlockerToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="ad-blocker-when">
+                    <label for="adBlockerWhen">Aplicar</label>
+                    <select id="adBlockerWhen">
+                        <option value="always">Siempre</option>
+                        <option value="study">Solo durante el estudio</option>
+                    </select>
+                </div>
+                <p class="nota">La lista es básica: algunos sitios pueden perder anuncios integrados o funciones que dependan de esos servidores.</p>
+            </section>
+
+            <section class="container">
                 <h2 class="section-title">Modo estudio</h2>
                 <p id="pomodoroEstado" class="estado-grande">Inactivo</p>
                 <div class="pomodoro-inputs">

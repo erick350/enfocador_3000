@@ -69,6 +69,33 @@ p {
     margin: 0;
 }
 
+.ad-copy {
+    flex: 1;
+}
+
+.ad-copy h3 {
+    margin: 0;
+    font-size: 13px;
+}
+
+.ad-copy p {
+    margin: 4px 0 0;
+    line-height: 1.4;
+}
+
+.ad-blocker-when {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    font-size: 12px;
+}
+
+.ad-blocker-when select {
+    flex: 1;
+}
+
 .estado-grande {
     margin: 8px 0 14px;
     color: #222;

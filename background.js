@@ -1,4 +1,6 @@
 // ===== background.js =====
+importScripts("background/ad-blocker.js");
+
 const ALARM_NAME = "enfocador3000_pomodoroTick";
 
 function siteScriptId(host) {
@@ -72,6 +74,15 @@ chrome.alarms.onAlarm.addListener(function (alarm) {
         iniciarFase(siguienteFase);
     });
 });
+
+chrome.storage.onChanged.addListener(function (changes, area) {
+    if (area === "sync" &&
+        (changes.adBlocker || changes.pomodoro || changes.extensionEnabled)) {
+        enfocadorSincronizarBloqueoAnuncios();
+    }
+});
+
+chrome.runtime.onInstalled.addListener(enfocadorSincronizarBloqueoAnuncios);
 
 // Mensajes desde el popup
 chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
@@ -155,6 +166,7 @@ chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
 
 // Si Chrome se reinicia con un Pomodoro activo, restaura el badge
 chrome.runtime.onStartup.addListener(function () {
+    enfocadorSincronizarBloqueoAnuncios();
     chrome.storage.sync.get({ pomodoro: { active: false, phase: "study" } }, function (data) {
         if (data.pomodoro.active) {
             actualizarBadge(data.pomodoro.phase);
